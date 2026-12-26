@@ -17,6 +17,14 @@ build_dylib() {
 
 package() {
   local id="$1" name="$2" version="$3" desc="$4" payload="$5" compression="${6:-gz}"
+  local icon="puzzlepiece.extension.fill"
+  case "$id" in
+    com.hvrizxn.anims) icon="hare.fill" ;;
+    com.hvrizxn.noiconflyin) icon="airplane" ;;
+    com.hvrizxn.hidelabels) icon="tag.slash.fill" ;;
+    com.hvrizxn.hidenewdots) icon="circle.dashed" ;;
+    com.hvrizxn.statuspill) icon="capsule.fill" ;;
+  esac
   local pkgdir="build/deb-$id"
   rm -rf "$pkgdir"
   mkdir -p "$pkgdir/DEBIAN" "$pkgdir/root"
@@ -30,6 +38,8 @@ Maintainer: Hvrizxn <dev@hvrizxn.local>
 Author: Hvrizxn
 Section: Tweaks
 Depends: firmware (>= 17.0)
+X-TweakCore-Icon: $icon
+X-TweakCore-Native: false
 CTRL
   cp -R "$payload"/. "$pkgdir/root/"
   (cd "$pkgdir" && tar -czf control.tar.gz -C DEBIAN .)

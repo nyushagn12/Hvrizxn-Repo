@@ -92,7 +92,7 @@ __attribute__((constructor)) static void AnimsInit(void) {
         if (cat) {
             Method cm = class_getClassMethod(cat, @selector(setAnimationDuration:));
             if (cm) {
-                orig_setDuration = method_getImplementation(cm);
+                *(IMP *)&orig_setDuration = method_getImplementation(cm);
                 method_setImplementation(cm, (IMP)TCSetAnimationDuration);
             }
         }
