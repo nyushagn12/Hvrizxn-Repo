@@ -54,7 +54,22 @@ CTRL
   printf '2.0\n' > "$pkgdir/debian-binary"
   local debname="${id}_${version}_iphoneos-arm64.deb"
   local debpath="$OUT/debs/$debname"
-  (cd "$pkgdir" && ar rc "$debpath" debian-binary control.tar.gz "$data")
+  python3 - "$pkgdir" "$debpath" "$data" <<'PYAR'
+import sys, os
+pkgdir, outpath, data_name = sys.argv[1], sys.argv[2], sys.argv[3]
+members = [("debian-binary", os.path.join(pkgdir, "debian-binary")),
+           ("control.tar.gz", os.path.join(pkgdir, "control.tar.gz")),
+           (data_name, os.path.join(pkgdir, data_name))]
+buf = bytearray(b"!<arch>\n")
+for name, path in members:
+    payload = open(path, "rb").read()
+    header = f"{name:<16}{0:<12}{0:<6}{0:<6}{'100644':<8}{len(payload):<10}`\n".encode("ascii")
+    assert len(header) == 60
+    buf += header + payload
+    if len(payload) % 2:
+        buf += b"\n"
+open(outpath, "wb").write(buf)
+PYAR
   {
     cat "$pkgdir/DEBIAN/control"
     printf 'Filename: debs/%s\nSize: %s\nMD5sum: %s\nSHA256: %s\n\n' \
