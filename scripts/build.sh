@@ -5,6 +5,7 @@ cd "$ROOT"
 OUT="$ROOT/dist"
 rm -rf "$OUT" build
 mkdir -p "$OUT/debs" build
+: > "$OUT/Packages"
 SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
 CFLAGS=(-arch arm64e -miphoneos-version-min=16.0 -isysroot "$SDK" -fobjc-arc -O2 -I"$SDK/usr/include" -F"$SDK/System/Library/Frameworks")
 
@@ -51,7 +52,16 @@ CTRL
     data="data.tar.gz"
   fi
   printf '2.0\n' > "$pkgdir/debian-binary"
-  (cd "$pkgdir" && ar rc "$OUT/debs/${id}_${version}_iphoneos-arm64.deb" debian-binary control.tar.gz "$data")
+  local debname="${id}_${version}_iphoneos-arm64.deb"
+  local debpath="$OUT/debs/$debname"
+  (cd "$pkgdir" && ar rc "$debpath" debian-binary control.tar.gz "$data")
+  {
+    cat "$pkgdir/DEBIAN/control"
+    printf 'Filename: debs/%s\nSize: %s\nMD5sum: %s\nSHA256: %s\n\n' \
+      "$debname" "$(stat -c%s "$debpath" 2>/dev/null || stat -f%z "$debpath")" \
+      "$(md5 -q "$debpath" 2>/dev/null || md5sum "$debpath" | cut -d' ' -f1)" \
+      "$(shasum -a 256 "$debpath" 2>/dev/null | cut -d' ' -f1 || sha256sum "$debpath" | cut -d' ' -f1)"
+  } >> "$OUT/Packages"
   echo "Built $id"
 }
 
@@ -116,22 +126,6 @@ cat > build/payload-pill/var/jb/Library/MobileSubstrate/DynamicLibraries/com.hvr
 PL
 package com.hvrizxn.statuspill StatusPill 1.0.0 "Shows a compact Hvrizxn system overlay pill at the top of SpringBoard." build/payload-pill
 
-# Packages index
-CNT=0
-: > "$OUT/Packages"
-for deb in "$OUT/debs"/*.deb; do
-  [ -e "$deb" ] || continue
-  name="$(basename "$deb")"
-  absdeb="$(cd "$OUT/debs" && pwd)/$name"
-  tmp="build/extract-$(basename "$deb" .deb)"
-  rm -rf "$tmp"; mkdir -p "$tmp"
-  (cd "$tmp" && ar x "$absdeb" && tar -xzf control.tar.gz)
-  cat "$tmp/control" >> "$OUT/Packages"
-  printf 'Filename: debs/%s\nSize: %s\nMD5sum: %s\nSHA256: %s\n\n' \
-    "$name" "$(stat -c%s "$deb" 2>/dev/null || stat -f%z "$deb")" \
-    "$(md5 -q "$deb" 2>/dev/null || md5sum "$deb" | cut -d' ' -f1)" \
-    "$(shasum -a 256 "$deb" 2>/dev/null | cut -d' ' -f1 || sha256sum "$deb" | cut -d' ' -f1)" >> "$OUT/Packages"
-  CNT=$((CNT+1))
-done
+# Packages index was appended while building each package.
 gzip -kf "$OUT/Packages"
-echo "Built $CNT packages in $OUT"
+echo "Built $(ls "$OUT/debs"/*.deb 2>/dev/null | wc -l | tr -d ' ') packages in $OUT"
