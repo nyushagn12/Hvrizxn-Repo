@@ -122,9 +122,10 @@ CNT=0
 for deb in "$OUT/debs"/*.deb; do
   [ -e "$deb" ] || continue
   name="$(basename "$deb")"
+  absdeb="$(cd "$OUT/debs" && pwd)/$name"
   tmp="build/extract-$(basename "$deb" .deb)"
   rm -rf "$tmp"; mkdir -p "$tmp"
-  (cd "$tmp" && ar x "$deb" && tar -xzf control.tar.gz)
+  (cd "$tmp" && ar x "$absdeb" && tar -xzf control.tar.gz)
   cat "$tmp/control" >> "$OUT/Packages"
   printf 'Filename: debs/%s\nSize: %s\nMD5sum: %s\nSHA256: %s\n\n' \
     "$name" "$(stat -c%s "$deb" 2>/dev/null || stat -f%z "$deb")" \
