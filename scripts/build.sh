@@ -73,7 +73,7 @@ PYAR
   {
     cat "$pkgdir/DEBIAN/control"
     printf 'Filename: debs/%s\nSize: %s\nMD5sum: %s\nSHA256: %s\n\n' \
-      "$debname" "$(stat -c%s "$debpath" 2>/dev/null || stat -f%z "$debpath")" \
+      "$debname" "$(wc -c < "$debpath" | tr -d ' ')" \
       "$(md5 -q "$debpath" 2>/dev/null || md5sum "$debpath" | cut -d' ' -f1)" \
       "$(shasum -a 256 "$debpath" 2>/dev/null | cut -d' ' -f1 || sha256sum "$debpath" | cut -d' ' -f1)"
   } >> "$OUT/Packages"
