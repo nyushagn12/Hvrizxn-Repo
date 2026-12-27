@@ -1,0 +1,80 @@
+Package: com.hvrizxn.anims
+Name: Anims
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Adjust SpringBoard and app animation speed globally. Settings → Hvrizxn → Anims.
+Maintainer: Hvrizxn <dev@hvrizxn.local>
+Author: Hvrizxn
+Section: Tweaks
+Depends: firmware (>= 17.0)
+X-TweakCore-Icon: hare.fill
+X-TweakCore-Native: false
+Filename: debs/com.hvrizxn.anims_1.0.0_iphoneos-arm64.deb
+Size: 8768
+MD5sum: 67ef13ab4f441bbee2618632e4fb851f
+SHA256: 5f14e9f2f0e96459650edbb039b3d62dacb537f320e6005a154041739119be14
+
+Package: com.hvrizxn.noiconflyin
+Name: NoIconFlyIn
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Disables the cover-sheet icon fly-in animation on SpringBoard.
+Maintainer: Hvrizxn <dev@hvrizxn.local>
+Author: Hvrizxn
+Section: Tweaks
+Depends: firmware (>= 17.0)
+X-TweakCore-Icon: airplane
+X-TweakCore-Native: false
+Filename: debs/com.hvrizxn.noiconflyin_1.0.0_iphoneos-arm64.deb
+Size: 2496
+MD5sum: 68a95c75ce7cf2b86521eefd61947556
+SHA256: 73dfc74cfa8f0d755f752c89f21f57c4b6243bba8281122a55b264dbf187ba4b
+
+Package: com.hvrizxn.hidelabels
+Name: HideLabels
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Hides home screen and folder icon labels on SpringBoard.
+Maintainer: Hvrizxn <dev@hvrizxn.local>
+Author: Hvrizxn
+Section: Tweaks
+Depends: firmware (>= 17.0)
+X-TweakCore-Icon: tag.slash.fill
+X-TweakCore-Native: false
+Filename: debs/com.hvrizxn.hidelabels_1.0.0_iphoneos-arm64.deb
+Size: 2470
+MD5sum: f5e89b3224f609701c589a6f601fd8e3
+SHA256: 43b0d56692b892cdacb34fd9f42e6b5e36b60e0ccee81872eea2a2303c687ae4
+
+Package: com.hvrizxn.hidenewdots
+Name: HideNewDots
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Hides newly installed and recently updated app dot badges.
+Maintainer: Hvrizxn <dev@hvrizxn.local>
+Author: Hvrizxn
+Section: Tweaks
+Depends: firmware (>= 17.0)
+X-TweakCore-Icon: circle.dashed
+X-TweakCore-Native: false
+Filename: debs/com.hvrizxn.hidenewdots_1.0.0_iphoneos-arm64.deb
+Size: 3156
+MD5sum: c3d41b52377f15bd389c9c36886e2999
+SHA256: 48042b320bf58e0151a64cb73b50c1d9d435d89ef6f5cbc3618b4111400873b3
+
+Package: com.hvrizxn.statuspill
+Name: StatusPill
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Shows a compact Hvrizxn system overlay pill at the top of SpringBoard.
+Maintainer: Hvrizxn <dev@hvrizxn.local>
+Author: Hvrizxn
+Section: Tweaks
+Depends: firmware (>= 17.0)
+X-TweakCore-Icon: capsule.fill
+X-TweakCore-Native: false
+Filename: debs/com.hvrizxn.statuspill_1.0.0_iphoneos-arm64.deb
+Size: 5744
+MD5sum: 22797340448a59ae172213a70e45551a
+SHA256: 3c1051e980ab8723ef6a9b26ba1e8f711775c1949e8f12f9c95357f9c0e633f4
+
