@@ -83,6 +83,13 @@ static void TCSwizzle(Class cls, SEL sel, IMP repl, IMP *oldOut) {
     method_setImplementation(m, repl);
 }
 
+static void TCSwizzleClass(Class cls, SEL sel, IMP repl, IMP *oldOut) {
+    Method m = class_getClassMethod(cls, sel);
+    if (!m) return;
+    if (oldOut) *oldOut = method_getImplementation(m);
+    method_setImplementation(m, repl);
+}
+
 __attribute__((constructor)) static void AnimsInit(void) {
     TCReloadAnimsPrefs();
     CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),
@@ -92,10 +99,10 @@ __attribute__((constructor)) static void AnimsInit(void) {
         Class uiv = NSClassFromString(@"UIView");
         Class cal = NSClassFromString(@"CALayer");
         Class cat = NSClassFromString(@"CATransaction");
-        TCSwizzle(uiv, @selector(animateWithDuration:animations:), (IMP)TCAnimWithDuration, (IMP *)&orig_animate1);
-        TCSwizzle(uiv, @selector(animateWithDuration:animations:completion:), (IMP)TCAnimWithDurationCompletion, (IMP *)&orig_animate2);
-        TCSwizzle(uiv, @selector(animateWithDuration:delay:options:animations:completion:), (IMP)TCAnimWithDurationDelay, (IMP *)&orig_animate4);
-        TCSwizzle(uiv, @selector(animateWithDuration:delay:usingSpringWithDamping:initialSpringVelocity:options:animations:completion:), (IMP)TCAnimSpring, (IMP *)&orig_spring);
+        TCSwizzleClass(uiv, @selector(animateWithDuration:animations:), (IMP)TCAnimWithDuration, (IMP *)&orig_animate1);
+        TCSwizzleClass(uiv, @selector(animateWithDuration:animations:completion:), (IMP)TCAnimWithDurationCompletion, (IMP *)&orig_animate2);
+        TCSwizzleClass(uiv, @selector(animateWithDuration:delay:options:animations:completion:), (IMP)TCAnimWithDurationDelay, (IMP *)&orig_animate4);
+        TCSwizzleClass(uiv, @selector(animateWithDuration:delay:usingSpringWithDamping:initialSpringVelocity:options:animations:completion:), (IMP)TCAnimSpring, (IMP *)&orig_spring);
         TCSwizzle(cal, @selector(addAnimation:forKey:), (IMP)TCAddAnimation, (IMP *)&orig_addAnim);
         if (cat) {
             Method cm = class_getClassMethod(cat, @selector(setAnimationDuration:));
