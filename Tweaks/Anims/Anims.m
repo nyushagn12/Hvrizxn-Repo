@@ -14,6 +14,14 @@ static void (*orig_addAnim)(id, SEL, CAAnimation *, NSString *);
 static void (*orig_setDuration)(id, SEL, CFTimeInterval);
 
 static NSDictionary *TCReadAnimsPrefs(void) {
+    NSMutableDictionary *out = [NSMutableDictionary dictionary];
+    id speed = CFBridgingRelease(CFPreferencesCopyAppValue(CFSTR("speed"),
+                                                           CFSTR("com.hvrizxn.anims")));
+    id enabled = CFBridgingRelease(CFPreferencesCopyAppValue(CFSTR("enabled"),
+                                                             CFSTR("com.hvrizxn.anims")));
+    if ([speed isKindOfClass:NSNumber.class]) out[@"speed"] = speed;
+    if ([enabled isKindOfClass:NSNumber.class]) out[@"enabled"] = enabled;
+    if (out.count) return out;
     for (NSString *p in @[@"/var/mobile/Library/Preferences/com.hvrizxn.anims.plist",
                           @"/var/mobile/TweakCore/Config/anims.plist"]) {
         NSDictionary *d = [NSDictionary dictionaryWithContentsOfFile:p];

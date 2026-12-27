@@ -2,15 +2,20 @@
 #import <Foundation/Foundation.h>
 #import <notify.h>
 
-@interface AnimsController : UIViewController
+@interface PSListController : UIViewController
+@end
+
+@interface AnimsController : PSListController
 @property (nonatomic, strong) UISlider *slider;
 @property (nonatomic, strong) UILabel *valueLabel;
 @property (nonatomic, strong) UILabel *statusLabel;
 @end
 
 @implementation AnimsController
+- (void)loadView {
+    self.view = [[UIView alloc] initWithFrame:CGRectZero];
+}
 - (void)viewDidLoad {
-    [super viewDidLoad];
     self.title = @"Anims";
     self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
     UILabel *desc = [[UILabel alloc] init];
@@ -45,9 +50,14 @@
         [stack.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:24],
         [stack.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-24],
     ]];
-    NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:
-        @"/var/mobile/TweakCore/Config/anims.plist"] ?: @{};
-    double speed = [prefs[@"speed"] isKindOfClass:NSNumber.class] ? [prefs[@"speed"] doubleValue] : 1.0;
+    id prefSpeed = CFBridgingRelease(CFPreferencesCopyAppValue(CFSTR("speed"),
+                                                               CFSTR("com.hvrizxn.anims")));
+    if (![prefSpeed isKindOfClass:NSNumber.class]) {
+        NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:
+            @"/var/mobile/TweakCore/Config/anims.plist"] ?: @{};
+        prefSpeed = [prefs[@"speed"] isKindOfClass:NSNumber.class] ? prefs[@"speed"] : @1.0;
+    }
+    double speed = [prefSpeed isKindOfClass:NSNumber.class] ? [prefSpeed doubleValue] : 1.0;
     self.slider.value = (float)speed;
     [self updateLabel];
     [self saveSpeed:speed status:nil];
@@ -60,6 +70,11 @@
     [self saveSpeed:slider.value status:@"Applied — respring may be needed for some system animations."];
 }
 - (void)saveSpeed:(double)speed status:(NSString *)status {
+    CFPreferencesSetAppValue(CFSTR("speed"), (__bridge CFPropertyListRef)@(speed),
+                             CFSTR("com.hvrizxn.anims"));
+    CFPreferencesSetAppValue(CFSTR("enabled"), kCFBooleanTrue,
+                             CFSTR("com.hvrizxn.anims"));
+    CFPreferencesAppSynchronize(CFSTR("com.hvrizxn.anims"));
     NSDictionary *prefs = @{@"speed": @(speed), @"enabled": @YES};
     NSArray *paths = @[@"/var/mobile/Library/Preferences/com.hvrizxn.anims.plist",
                        @"/var/mobile/TweakCore/Config/anims.plist"];
